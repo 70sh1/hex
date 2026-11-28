@@ -54,6 +54,9 @@ fn main() {
         }
         return;
     }
+    if PathBuf::from("/Library/Developer/CommandLineTools/usr/lib/swift/macosx").exists() {
+        println!("cargo:rustc-link-search=native=/Library/Developer/CommandLineTools/usr/lib/swift/macosx");
+    }
     let output = Command::new("xcode-select")
         .arg("-p")
         .output()
@@ -410,6 +413,10 @@ fn compile_swift_bridge(
             "-Xfrontend",
             framework,
         ]);
+    }
+    if std::env::var("HEX_NO_FOUNDATION_MODELS").as_deref() == Ok("1") {
+        // shortcut: CLT lacks FoundationModelsMacros plugin, rebuild with full Xcode to enable Apple Intelligence
+        swift.args(["-D", "HEX_NO_FOUNDATION_MODELS"]);
     }
     if let Some(header) = bridging_header {
         swift
